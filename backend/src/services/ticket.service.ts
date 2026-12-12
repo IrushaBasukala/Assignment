@@ -146,7 +146,7 @@ export class TicketService {
         return newBooking;
       },
       {
-        isolationLevel: "Serializable",
+        isolationLevel: "ReadCommitted",
         maxWait: 5000,
         timeout: 10000,
       },
