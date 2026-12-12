@@ -81,4 +81,14 @@ export class TicketController {
       res.status(500).json({ error: "Failed to get event" });
     }
   }
+
+  async reset(req: Request, res: Response) {
+    try {
+      await ticketService.resetInventory();
+      res.json({ message: "Inventory and bookings have been reset" });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: "Failed to reset inventory" });
+    }
+  }
 }

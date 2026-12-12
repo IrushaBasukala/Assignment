@@ -42,6 +42,22 @@ export class TicketService {
     }));
   }
 
+  async resetInventory() {
+    // Fetch all inventory rows
+    const inventories = await prisma.inventory.findMany();
+
+    // Reset each one so available = total
+    for (const inv of inventories) {
+      await prisma.inventory.update({
+        where: { id: inv.id },
+        data: { available: inv.total },
+      });
+    }
+
+    // Optional: clear all bookings so you start completely fresh
+    await prisma.booking.deleteMany();
+  }
+
   /**
    * Book tickets with strong consistency to prevent double-booking.
    * Uses a serializable transaction + row-level lock (SELECT FOR UPDATE).

@@ -12,7 +12,7 @@ router.get(
 
 // GET /api/tickets/event (returns default event)
 router.get("/event", controller.getEvent.bind(controller));
-
+router.post("/reset", controller.reset.bind(controller));
 // POST /api/tickets/book
 router.post("/book", controller.bookTickets.bind(controller));
 
