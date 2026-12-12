@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  date        DateTime
+  venue       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  inventories Inventory[]
+  bookings    Booking[]
+}
+
+model Inventory {
+  id        String   @id @default(uuid())
+  eventId   String
+  tier      Tier
+  price     Int
+  available Int
+  total     Int
+  version   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@unique([eventId, tier])
+  @@index([eventId, tier])
+}
+
+model Booking {
+  id             String   @id @default(uuid())
+  eventId        String
+  userId         String
+  tier           Tier
+  quantity       Int
+  totalAmount    Int
+  status         BookingStatus @default(PENDING)
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@index([eventId, userId])
+  @@index([idempotencyKey])
+}
+
+enum Tier {
+  VIP
+  FRONT_ROW
+  GA
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
